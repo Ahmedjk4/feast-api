@@ -1,11 +1,10 @@
-module.exports = function (app, settings) {
+module.exports = function (app, auth) {
   app.get(['/', '/api/health'], (req, res) => {
     res.json({ name: 'Feast', status: 'ok' })
   })
 
   app.get('/api/ready', (req, res) => {
-    const configured = Boolean(settings.baseId && settings.airtablePat &&
-      settings.sessionSecret.length >= 32 && settings.clientId && settings.clientSecret)
+    const configured = auth.isConfigured()
     res.status(configured ? 200 : 503).json({ name: 'Feast', configured })
   })
 }

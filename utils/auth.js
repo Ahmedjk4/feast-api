@@ -7,9 +7,13 @@ module.exports = function (settings, airtable) {
   const stateCookie = secure ? '__Host-feast_oauth' : 'feast_oauth'
   const options = { httpOnly: true, secure, sameSite: 'lax', path: '/' }
 
+  function isConfigured() {
+    return Boolean(settings.baseId && settings.airtablePat && settings.sessionSecret.length >= 32 &&
+      settings.clientId && settings.clientSecret)
+  }
+
   function configured(req, res, next) {
-    if (!settings.baseId || !settings.airtablePat || settings.sessionSecret.length < 32 ||
-      !settings.clientId || !settings.clientSecret) {
+    if (!isConfigured()) {
       return next(apiError(503, 'Feast sign-in and submissions are awaiting configuration'))
     }
     next()
@@ -72,6 +76,7 @@ module.exports = function (settings, airtable) {
   }
 
   return {
+    isConfigured,
     configured,
     requireUser,
     requireAdmin,

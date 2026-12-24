@@ -5,7 +5,7 @@ const number = (name, precision = 2) => field(name, 'number', { precision })
 
 async function main() {
   const token = process.env.AIRTABLE_SETUP_PAT
-  if (!/^app[A-Za-z0-9]+$/.test(config.baseId) || !token) {
+  if (!/^app[A-Za-z0-9]{14}$/.test(config.baseId) || !token) {
     throw new Error('Set AIRTABLE_BASE_ID and AIRTABLE_SETUP_PAT before running this script')
   }
 
@@ -88,8 +88,8 @@ async function main() {
     field('Duplicate Justification', 'multilineText'),
     field('Reviewer ID'),
     field('Reviewed At', 'dateTime', {
-      dateFormat: { name: 'iso' },
-      timeFormat: { name: '24hour' },
+      dateFormat: { name: 'iso', format: 'YYYY-MM-DD' },
+      timeFormat: { name: '24hour', format: 'HH:mm' },
       timeZone: 'utc'
     })
   ])

@@ -36,7 +36,7 @@ function createApp(settings = config, fetcher = fetch) {
   app.use(express.json({ limit: '32kb' }))
   app.use(cookieParser())
 
-  health(app, settings)
+  health(app, auth)
   authRoutes(app, { settings, airtable, auth, fetcher })
   projectRoutes(app, { airtable, auth })
   adminRoutes(app, { airtable, auth })
