@@ -3,10 +3,15 @@ const cookieParser = require('cookie-parser')
 const cors = require('cors')
 const config = require('./config')
 const health = require('./routes/health')
+const authRoutes = require('./routes/auth')
+const createAirtable = require('./utils/airtable')
+const createAuth = require('./utils/auth')
 
-function createApp(settings = config, routes = []) {
+function createApp(settings = config, fetcher = fetch) {
   const app = express()
   const origins = new Set([settings.publicUrl.origin, settings.frontendUrl?.origin].filter(Boolean))
+  const airtable = createAirtable(settings, fetcher)
+  const auth = createAuth(settings, airtable)
 
   app.disable('x-powered-by')
   app.use((req, res, next) => {
@@ -30,7 +35,7 @@ function createApp(settings = config, routes = []) {
   app.use(cookieParser())
 
   health(app, settings)
-  for (const route of routes) route(app)
+  authRoutes(app, { settings, airtable, auth, fetcher })
   app.use((req, res) => res.status(404).json({ error: 'Route not found' }))
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)
