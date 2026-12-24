@@ -32,3 +32,9 @@ For edits, send all submission fields and the current `revision`. Approved and r
 Include the current `revision`. For approval, include `approvedHours` and `hoursJustification`. Add `duplicateJustification` for updates or repeat source URLs. For a rejection or change request, include `feedback`.
 
 Pass the returned `cursor` to load the next page.
+
+## RSVPs
+
+Send `{"email":"..."}` to `POST /api/rsvps`. Use `GET /api/rsvps/count` for the total. Both routes are public.
+
+In Airtable, create an `RSVPs` table with an `Email` field of type **Single line text**. Set `AIRTABLE_RSVPS_TABLE` if you use a different name or a table ID.

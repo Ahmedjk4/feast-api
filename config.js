@@ -38,5 +38,6 @@ module.exports = {
   airtablePat: env.AIRTABLE_PAT || '',
   usersTable: env.AIRTABLE_USERS_TABLE || 'Users',
   projectsTable: env.AIRTABLE_PROJECTS_TABLE || 'Projects',
+  rsvpsTable: env.AIRTABLE_RSVPS_TABLE || 'RSVPs',
   adminIds: new Set((env.FEAST_ADMIN_IDS || '').split(',').map(id => id.trim()).filter(Boolean))
 }

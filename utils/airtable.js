@@ -1,4 +1,5 @@
 const provider = require('./provider')
+const { setTimeout: delay } = require('node:timers/promises')
 
 module.exports = function (settings, fetcher) {
   const request = provider(fetcher)
@@ -50,9 +51,38 @@ module.exports = function (settings, fetcher) {
     return { records, offset: offset || null }
   }
 
+  function saveRsvp(email) {
+    return send(settings.rsvpsTable, {
+      method: 'PATCH',
+      body: {
+        performUpsert: { fieldsToMergeOn: ['Email'] },
+        records: [{ fields: { Email: email } }]
+      }
+    })
+  }
+
+  async function countRsvps() {
+    const query = {
+      pageSize: 100,
+      'fields[]': 'Email',
+      filterByFormula: '{Email} != BLANK()'
+    }
+    let count = 0
+
+    while (true) {
+      const { records, offset } = await list(settings.rsvpsTable, query)
+      count += records.length
+      if (!offset) return count
+      query.offset = offset
+      await delay(250)
+    }
+  }
+
   return {
     equals,
     upsertUser,
+    saveRsvp,
+    countRsvps,
     getUser: id => send(settings.usersTable, { id }),
     listProjects: query => list(settings.projectsTable, query),
     getProject: id => send(settings.projectsTable, { id }),
