@@ -1,4 +1,5 @@
 const config = require('../config')
+const { setTimeout: delay } = require('node:timers/promises')
 
 const field = (name, type = 'singleLineText', options) => ({ name, type, options })
 const number = (name, precision = 2) => field(name, 'number', { precision })
@@ -10,8 +11,9 @@ async function main() {
   }
 
   const endpoint = `https://api.airtable.com/v0/meta/bases/${config.baseId}/tables`
-  async function request(method, body) {
-    const response = await fetch(endpoint, {
+  async function request(method, body, path = '') {
+    await delay(250)
+    const response = await fetch(endpoint + path, {
       method,
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: body && JSON.stringify(body),
@@ -20,7 +22,7 @@ async function main() {
     })
     const data = await response.json()
     if (!response.ok) {
-      throw new Error(`Airtable returned ${response.status}: ${data.error?.type || 'request failed'}`)
+      throw new Error(`Airtable ${method} ${body?.name || path || 'tables'} returned ${response.status}: ${data.error?.type || 'request failed'}`)
     }
     return data
   }
@@ -36,9 +38,29 @@ async function main() {
       return table
     }
 
+    const fieldPath = `/${existing.id}/fields`
+    if (process.argv.includes('--adopt-template')) {
+      const primary = existing.fields.find(item => item.id === existing.primaryFieldId)
+      if (primary?.name === 'Name' && primary.type === 'singleLineText' &&
+        !existing.fields.some(item => item.name === fields[0].name)) {
+        await request('PATCH', { name: fields[0].name }, `${fieldPath}/${primary.id}`)
+        primary.name = fields[0].name
+      }
+
+      const status = existing.fields.find(item => item.name === 'Status')
+      const expectedStatus = fields.find(item => item.name === 'Status')
+      if (status?.type === 'singleSelect' && expectedStatus &&
+        expectedStatus.options.choices.some(choice => !status.options?.choices?.some(item => item.name === choice.name)) &&
+        !existing.fields.some(item => item.name === 'Original Status')) {
+        await request('PATCH', { name: 'Original Status' }, `${fieldPath}/${status.id}`)
+        status.name = 'Original Status'
+      }
+    }
+
     const incompatible = fields.filter(expected => {
       const actual = existing.fields.find(item => item.name === expected.name)
-      if (actual?.type !== expected.type) return true
+      if (!actual) return false
+      if (actual.type !== expected.type) return true
       if (expected.type === 'multipleRecordLinks') {
         return actual.options?.linkedTableId !== expected.options.linkedTableId
       }
@@ -49,7 +71,13 @@ async function main() {
       return false
     })
     if (incompatible.length) {
-      throw new Error(`${name} is missing fields or has incompatible fields: ${incompatible.map(item => item.name).join(', ')}`)
+      throw new Error(`${name} has incompatible fields: ${incompatible.map(item => item.name).join(', ')}`)
+    }
+
+    for (const expected of fields) {
+      if (existing.fields.some(item => item.name === expected.name)) continue
+      existing.fields.push(await request('POST', expected, fieldPath))
+      console.log(`Added ${existing.name} / ${expected.name}`)
     }
     console.log(`Verified ${existing.name} (${existing.id})`)
     return existing
