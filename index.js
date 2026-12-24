@@ -4,6 +4,8 @@ const cors = require('cors')
 const config = require('./config')
 const health = require('./routes/health')
 const authRoutes = require('./routes/auth')
+const projectRoutes = require('./routes/projects')
+const adminRoutes = require('./routes/admin')
 const createAirtable = require('./utils/airtable')
 const createAuth = require('./utils/auth')
 
@@ -36,6 +38,8 @@ function createApp(settings = config, fetcher = fetch) {
 
   health(app, settings)
   authRoutes(app, { settings, airtable, auth, fetcher })
+  projectRoutes(app, { airtable, auth })
+  adminRoutes(app, { airtable, auth })
   app.use((req, res) => res.status(404).json({ error: 'Route not found' }))
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)
