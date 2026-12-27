@@ -17,6 +17,7 @@ function createApp(settings = config, fetcher = fetch) {
   const auth = createAuth(settings, airtable)
 
   app.disable('x-powered-by')
+  if (settings.trustedProxyIps?.length) app.set('trust proxy', settings.trustedProxyIps)
   app.use((req, res, next) => {
     res.set({
       'Cache-Control': 'no-store',

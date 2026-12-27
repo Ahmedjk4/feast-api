@@ -1389,7 +1389,7 @@
           "RSVPs"
         ],
         "summary": "RSVP with an email address",
-        "description": "Repeating the same email leaves a single RSVP.",
+        "description": "Send from the origin configured in FRONTEND_URL. Submissions stay closed until it is set. Repeated email addresses are deduplicated.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1441,7 +1441,7 @@
             }
           },
           "403": {
-            "description": "Origin is not allowed",
+            "description": "Origin is missing or is not the configured Feast website",
             "content": {
               "application/json": {
                 "schema": {
@@ -1470,6 +1470,25 @@
               }
             }
           },
+          "429": {
+            "description": "This IP exceeded five RSVP attempts in 10 minutes",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Seconds until the limit resets"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "502": {
             "description": "Airtable could not process the request",
             "content": {
@@ -1481,7 +1500,7 @@
             }
           },
           "503": {
-            "description": "RSVP storage is not configured or Airtable is busy",
+            "description": "The website or Airtable is not configured, or Airtable is busy",
             "content": {
               "application/json": {
                 "schema": {
@@ -1490,7 +1509,17 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/rsvps/count": {

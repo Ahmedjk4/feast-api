@@ -35,6 +35,8 @@ Pass the returned `cursor` to load the next page.
 
 ## RSVPs
 
-Send `{"email":"..."}` to `POST /api/rsvps`. Use `GET /api/rsvps/count` for the total. Both routes are public.
+Send `{"email":"..."}` to `POST /api/rsvps` from the origin in `FRONTEND_URL`. Submissions stay closed until that origin is set. Each IP gets five attempts per 10 minutes. On `429`, wait for `Retry-After`.
+
+`GET /api/rsvps/count` is public. Behind a reverse proxy, set `TRUSTED_PROXY_IPS` to its exact IP addresses.
 
 In Airtable, create an `RSVPs` table with an `Email` field of type **Single line text**. Set `AIRTABLE_RSVPS_TABLE` if you use a different name or a table ID.

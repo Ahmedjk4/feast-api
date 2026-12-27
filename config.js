@@ -1,4 +1,5 @@
 const path = require('node:path')
+const { isIP } = require('node:net')
 
 try {
   process.loadEnvFile(path.join(__dirname, '.env'))
@@ -17,6 +18,11 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 const publicUrl = new URL(env.PUBLIC_URL || `http://localhost:${port}`)
 const frontendUrl = env.FRONTEND_URL ? new URL(env.FRONTEND_URL) : null
+const trustedProxyIps = (env.TRUSTED_PROXY_IPS || '').split(',').map(ip => ip.trim()).filter(Boolean)
+
+if (trustedProxyIps.some(ip => !isIP(ip))) {
+  throw new Error('TRUSTED_PROXY_IPS must contain IP addresses separated by commas')
+}
 
 for (const url of [publicUrl, frontendUrl].filter(Boolean)) {
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||
@@ -30,6 +36,7 @@ module.exports = {
   port,
   publicUrl,
   frontendUrl,
+  trustedProxyIps,
   callbackUrl: new URL('/api/auth/callback', publicUrl).href,
   sessionSecret: env.SESSION_SECRET || '',
   clientId: env.HCA_CLIENT_ID || '',
