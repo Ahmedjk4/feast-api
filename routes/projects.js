@@ -3,8 +3,22 @@ const projects = require('../utils/projects')
 
 const requestId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
 
-module.exports = function (app, { auth, airtable }) {
+module.exports = function (app, { auth, airtable, hackatime }) {
   const member = [auth.configured, auth.requireUser]
+
+  async function trackedTime(name, user) {
+    if (name === undefined) return {}
+    if (name === null) return { 'Hackatime Project': null, 'Tracked Hours': null }
+    if (typeof name !== 'string' || !name.trim() || name.length > 500) {
+      throw apiError(400, 'Choose a Hackatime project by name')
+    }
+
+    const available = await hackatime.listProjects(user)
+    const selected = available.find(project => project.name === name)
+    if (!selected) throw apiError(422, 'That project is not in your Hackatime account')
+
+    return { 'Hackatime Project': selected.name, 'Tracked Hours': selected.hours }
+  }
 
   async function getOwnedProject(id, user) {
     const project = projects.recordId.test(id) && await airtable.getProject(id)
@@ -50,6 +64,7 @@ module.exports = function (app, { auth, airtable }) {
       await checkPrevious(fields, req.user)
       const project = await airtable.createProject({
         ...fields,
+        ...(await trackedTime(req.body.hackatimeProject, req.user)),
         Program: 'Feast',
         Owner: [req.user.id],
         'Owner ID': ownerId,
@@ -80,6 +95,7 @@ module.exports = function (app, { auth, airtable }) {
 
       return airtable.updateProject(current.id, {
         ...fields,
+        ...(await trackedTime(req.body.hackatimeProject, req.user)),
         Status: 'submitted',
         Revision: req.body.revision + 1
       })

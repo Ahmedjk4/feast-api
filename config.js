@@ -41,10 +41,13 @@ module.exports = {
   sessionSecret: env.SESSION_SECRET || '',
   clientId: env.HCA_CLIENT_ID || '',
   clientSecret: env.HCA_CLIENT_SECRET || '',
+  hackatimeClientId: env.HACKATIME_CLIENT_ID || '',
+  hackatimeClientSecret: env.HACKATIME_CLIENT_SECRET || '',
   baseId: env.AIRTABLE_BASE_ID || '',
   airtablePat: env.AIRTABLE_PAT || '',
   usersTable: env.AIRTABLE_USERS_TABLE || 'Users',
   projectsTable: env.AIRTABLE_PROJECTS_TABLE || 'Projects',
   rsvpsTable: env.AIRTABLE_RSVPS_TABLE || 'RSVPs',
+  contactTable: env.AIRTABLE_CONTACT_TABLE || 'Contact Messages',
   adminIds: new Set((env.FEAST_ADMIN_IDS || '').split(',').map(id => id.trim()).filter(Boolean))
 }

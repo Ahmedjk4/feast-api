@@ -84,6 +84,15 @@ module.exports = function (settings, fetcher) {
     saveRsvp,
     countRsvps,
     getUser: id => send(settings.usersTable, { id }),
+    linkHackatime: (id, hackatimeId, token) => send(settings.usersTable, {
+      id,
+      method: 'PATCH',
+      body: { fields: { 'Hackatime ID': hackatimeId, 'Hackatime Token': token } }
+    }),
+    saveContact: (email, message) => send(settings.contactTable, {
+      method: 'POST',
+      body: { fields: { Email: email, Message: message } }
+    }),
     listProjects: query => list(settings.projectsTable, query),
     getProject: id => send(settings.projectsTable, { id }),
     createProject: fields => send(settings.projectsTable, { method: 'POST', body: { fields } }),

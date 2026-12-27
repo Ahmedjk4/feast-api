@@ -5,6 +5,7 @@ module.exports = function (settings, airtable) {
   const secure = settings.publicUrl.protocol === 'https:'
   const sessionCookie = secure ? '__Host-feast_session' : 'feast_session'
   const stateCookie = secure ? '__Host-feast_oauth' : 'feast_oauth'
+  const hackatimeCookie = secure ? '__Host-feast_hackatime' : 'feast_hackatime'
   const options = { httpOnly: true, secure, sameSite: 'lax', path: '/' }
 
   function isConfigured() {
@@ -69,6 +70,7 @@ module.exports = function (settings, airtable) {
       lastName: fields['Last Name'] || '',
       email: fields.Email || '',
       slackId: fields['Slack ID'] || null,
+      hackatimeId: fields['Hackatime ID'] || null,
       verificationStatus: fields['Verification Status'] || null,
       yswsEligible: fields['YSWS Eligible'] === true,
       isAdmin
@@ -84,10 +86,16 @@ module.exports = function (settings, airtable) {
     setState: (res, state) => write(res, stateCookie, 'feast-oauth', state, 600),
     getState: req => read(req, stateCookie, 'feast-oauth'),
     clearState: res => res.clearCookie(stateCookie, options),
+    setHackatimeState: (res, state) => write(res, hackatimeCookie, 'feast-hackatime', state, 600),
+    getHackatimeState: req => read(req, hackatimeCookie, 'feast-hackatime'),
+    clearHackatimeState: res => res.clearCookie(hackatimeCookie, options),
     signIn: (res, user) => write(res, sessionCookie, 'feast-session', {
       userId: user.id,
       identityId: user.fields['Hack Club ID']
     }, 8 * 60 * 60),
-    signOut: res => res.clearCookie(sessionCookie, options)
+    signOut: res => {
+      res.clearCookie(sessionCookie, options)
+      res.clearCookie(hackatimeCookie, options)
+    }
   }
 }

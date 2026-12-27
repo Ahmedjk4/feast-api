@@ -7,14 +7,18 @@ const authRoutes = require('./routes/auth')
 const projectRoutes = require('./routes/projects')
 const adminRoutes = require('./routes/admin')
 const rsvpRoutes = require('./routes/rsvps')
+const hackatimeRoutes = require('./routes/hackatime')
+const contactRoutes = require('./routes/contact')
 const createAirtable = require('./utils/airtable')
 const createAuth = require('./utils/auth')
+const createHackatime = require('./utils/hackatime')
 
 function createApp(settings = config, fetcher = fetch) {
   const app = express()
   const origins = new Set([settings.publicUrl.origin, settings.frontendUrl?.origin].filter(Boolean))
   const airtable = createAirtable(settings, fetcher)
   const auth = createAuth(settings, airtable)
+  const hackatime = createHackatime(settings, fetcher)
 
   app.disable('x-powered-by')
   if (settings.trustedProxyIps?.length) app.set('trust proxy', settings.trustedProxyIps)
@@ -40,9 +44,11 @@ function createApp(settings = config, fetcher = fetch) {
 
   health(app, auth)
   authRoutes(app, { settings, airtable, auth, fetcher })
-  projectRoutes(app, { airtable, auth })
+  projectRoutes(app, { airtable, auth, hackatime })
   adminRoutes(app, { airtable, auth })
   rsvpRoutes(app, { settings, airtable })
+  hackatimeRoutes(app, { settings, airtable, auth, hackatime, fetcher })
+  contactRoutes(app, { settings, airtable })
   app.use((req, res) => res.status(404).json({ error: 'Route not found' }))
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)

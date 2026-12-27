@@ -40,3 +40,17 @@ Send `{"email":"..."}` to `POST /api/rsvps` from the origin in `FRONTEND_URL`. S
 `GET /api/rsvps/count` is public. Behind a reverse proxy, set `TRUSTED_PROXY_IPS` to its exact IP addresses.
 
 In Airtable, create an `RSVPs` table with an `Email` field of type **Single line text**. Set `AIRTABLE_RSVPS_TABLE` if you use a different name or a table ID.
+
+## Hackatime
+
+Sign in to Feast, then open `/api/hackatime/connect`. After you approve access, `/api/auth/me` shows your `hackatimeId`. Feast saves that ID on your Airtable user row.
+
+Create a confidential Hackatime app with the `profile` and `read` scopes. Register `/api/hackatime/callback` on the API origin. Set `HACKATIME_CLIENT_ID` and `HACKATIME_CLIENT_SECRET`. Reconnect accounts that were linked with only `profile`. [Hackatime OAuth apps](https://hackatime.hackclub.com/oauth/applications)
+
+`GET /api/hackatime/projects` lists the signed-in user's projects and all-time totals. Send a project's exact `name` as `hackatimeProject` with a submission. Feast fetches its hours and saves them separately from claimed and approved hours. Include the field again on edits to refresh the total. Send `null` on an edit to clear the selection.
+
+## Contact
+
+Send `email` and `message` as JSON to `POST /api/contact` from `FRONTEND_URL`. Messages go to the private `Contact Messages` table. The form allows five attempts per IP every 10 minutes.
+
+Run `npm run airtable:setup` to add the Hackatime field and contact table.

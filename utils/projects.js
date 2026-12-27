@@ -62,6 +62,8 @@ function present(record, isAdmin = false) {
     screenshotUrl: fields['Screenshot URL'],
     claimedHours: fields['Claimed Hours'],
     timeEvidence: fields['Time Evidence'],
+    hackatimeProject: fields['Hackatime Project'] || null,
+    trackedHours: fields['Tracked Hours'] ?? null,
     previousProjectId: fields['Previous Project ID'] || null,
     status: fields.Status,
     revision: fields.Revision || 1,

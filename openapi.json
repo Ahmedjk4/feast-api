@@ -30,6 +30,12 @@
     },
     {
       "name": "RSVPs"
+    },
+    {
+      "name": "Hackatime"
+    },
+    {
+      "name": "Contact"
     }
   ],
   "paths": {
@@ -676,6 +682,16 @@
               }
             }
           },
+          "409": {
+            "description": "Reconnect Hackatime to read tracked time, or reload the project if its revision or status changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Request body exceeds 32 KB",
             "content": {
@@ -688,6 +704,16 @@
           },
           "415": {
             "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Selected Hackatime project is unavailable in your account",
             "content": {
               "application/json": {
                 "schema": {
@@ -905,7 +931,7 @@
             }
           },
           "409": {
-            "description": "Revision conflict or project state disallows this action",
+            "description": "Reconnect Hackatime to read tracked time, or reload the project if its revision or status changed",
             "content": {
               "application/json": {
                 "schema": {
@@ -926,6 +952,16 @@
           },
           "415": {
             "description": "Content-Type must be application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Selected Hackatime project is unavailable in your account",
             "content": {
               "application/json": {
                 "schema": {
@@ -1571,6 +1607,404 @@
           }
         }
       }
+    },
+    "/api/hackatime/connect": {
+      "get": {
+        "operationId": "connectHackatime",
+        "tags": [
+          "Hackatime"
+        ],
+        "summary": "Start linking a Hackatime account",
+        "security": [
+          {
+            "FeastSession": []
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to Hackatime",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in to Feast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Airtable request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature is awaiting configuration or a provider is busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hackatime/callback": {
+      "get": {
+        "operationId": "finishHackatimeLink",
+        "tags": [
+          "Hackatime"
+        ],
+        "summary": "Save the authorized Hackatime ID",
+        "security": [
+          {
+            "FeastSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Account linked. Redirects to the Feast profile or website.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing code, invalid state, or a different Feast session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in to Feast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hackatime authorization declined or the read scope was not granted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Hackatime or Airtable request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature is awaiting configuration or a provider is busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contact": {
+      "post": {
+        "operationId": "sendContactMessage",
+        "tags": [
+          "Contact"
+        ],
+        "summary": "Save a contact message",
+        "description": "Send from the origin configured in FRONTEND_URL. Messages are saved to Airtable for organizers.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "message"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Message saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid email, message, or JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or unapproved origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body is too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Send application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "This IP exceeded five attempts in 10 minutes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Airtable request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Feature is awaiting configuration or a provider is busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hackatime/projects": {
+      "get": {
+        "operationId": "listHackatimeProjects",
+        "tags": [
+          "Hackatime"
+        ],
+        "summary": "List my Hackatime projects and all-time hours",
+        "security": [
+          {
+            "FeastSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projects from the linked Hackatime account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "projects"
+                  ],
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name",
+                          "seconds",
+                          "hours"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "seconds": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "hours": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign in to Feast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Connect or reconnect Hackatime with read access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Hackatime or Airtable request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Credentials are not configured or a provider is busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1659,6 +2093,13 @@
           },
           "isAdmin": {
             "type": "boolean"
+          },
+          "hackatimeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Linked Hackatime account ID"
           }
         },
         "required": [
@@ -1669,7 +2110,8 @@
           "slackId",
           "verificationStatus",
           "yswsEligible",
-          "isAdmin"
+          "isAdmin",
+          "hackatimeId"
         ]
       },
       "Submission": {
@@ -1722,6 +2164,14 @@
                 "type": "null"
               }
             ]
+          },
+          "hackatimeProject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Exact name from the linked Hackatime account. Send null on an edit to clear the selection."
           }
         },
         "required": [
@@ -1788,6 +2238,14 @@
           "revision": {
             "type": "integer",
             "minimum": 1
+          },
+          "hackatimeProject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Exact name from the linked Hackatime account. Send null on an edit to clear the selection."
           }
         },
         "required": [
@@ -1895,6 +2353,22 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "hackatimeProject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Exact name from the linked Hackatime account. Send null on an edit to clear the selection."
+          },
+          "trackedHours": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "All-time Hackatime hours fetched by Feast when the project was selected or refreshed."
           }
         },
         "required": [
@@ -1913,7 +2387,9 @@
           "approvedHours",
           "feedback",
           "submittedAt",
-          "reviewedAt"
+          "reviewedAt",
+          "hackatimeProject",
+          "trackedHours"
         ]
       },
       "OrganizerProject": {

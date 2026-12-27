@@ -89,8 +89,15 @@ async function main() {
     field('Last Name'),
     field('Email', 'email'),
     field('Slack ID'),
+    field('Hackatime ID'),
+    field('Hackatime Token', 'multilineText'),
     field('Verification Status'),
     field('YSWS Eligible', 'checkbox', { icon: 'check', color: 'greenBright' })
+  ])
+
+  await ensureTable(config.contactTable, [
+    field('Email', 'email'),
+    field('Message', 'multilineText')
   ])
 
   await ensureTable(config.projectsTable, [
@@ -105,6 +112,8 @@ async function main() {
     field('Screenshot URL', 'url'),
     number('Claimed Hours'),
     field('Time Evidence', 'multilineText'),
+    field('Hackatime Project'),
+    number('Tracked Hours'),
     field('Previous Project ID'),
     field('Status', 'singleSelect', {
       choices: ['submitted', 'changes_requested', 'approved', 'rejected'].map(name => ({ name }))
